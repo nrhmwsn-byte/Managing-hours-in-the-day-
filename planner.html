@@ -1,0 +1,680 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Weekly Planner · Managing Hours in the Day</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    :root {
+      --ink: #2d2a32;
+      --muted: #6b6572;
+      --line: #e8e3dc;
+      --bg: #faf8f5;
+      --card: #fff;
+      --accent: #4f7cac;
+      --sleep: #eef0f6;
+    }
+    body {
+      font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+      color: var(--ink);
+      background: var(--bg);
+      line-height: 1.5;
+      font-size: 15px;
+    }
+    a { color: var(--accent); }
+    header.site {
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 1rem 1.5rem; border-bottom: 1px solid var(--line); background: var(--card);
+    }
+    header.site h1 { font-size: 1.05rem; font-weight: 600; }
+    header.site nav a { margin-left: 1.25rem; text-decoration: none; color: var(--muted); font-weight: 500; }
+    header.site nav a.active { color: var(--ink); }
+
+    .layout {
+      display: grid;
+      grid-template-columns: 380px 1fr;
+      gap: 1.25rem;
+      padding: 1.25rem 1.5rem;
+      align-items: start;
+    }
+    @media (max-width: 980px) { .layout { grid-template-columns: 1fr; } }
+
+    .panel { background: var(--card); border: 1px solid var(--line); border-radius: 10px; }
+    .tabs { display: flex; border-bottom: 1px solid var(--line); }
+    .tabs button {
+      flex: 1; padding: .75rem .5rem; background: none; border: none; cursor: pointer;
+      font: inherit; font-weight: 500; color: var(--muted); border-bottom: 2px solid transparent;
+    }
+    .tabs button.active { color: var(--ink); border-bottom-color: var(--accent); }
+    .tab-body { padding: 1rem; }
+    .tab-body h3 { font-size: .95rem; margin: 1.1rem 0 .25rem; }
+    .tab-body h3:first-child { margin-top: 0; }
+    .hint { color: var(--muted); font-size: .85rem; margin-bottom: .6rem; }
+
+    .row {
+      border: 1px solid var(--line); border-radius: 8px; padding: .6rem; margin-bottom: .5rem;
+      display: grid; gap: .4rem;
+    }
+    .row .line { display: flex; gap: .4rem; align-items: center; flex-wrap: wrap; }
+    .row label { font-size: .78rem; color: var(--muted); display: flex; flex-direction: column; gap: 2px; }
+    input, select {
+      font: inherit; font-size: .88rem; padding: .3rem .4rem; border: 1px solid #d7d1c8;
+      border-radius: 6px; background: #fff; color: var(--ink);
+    }
+    input[type=text] { flex: 1; min-width: 0; }
+    input[type=number] { width: 4.2rem; }
+    input[type=color] { width: 2rem; height: 2rem; padding: 0; border: none; background: none; cursor: pointer; }
+    .del {
+      background: none; border: none; color: #a8a1ad; font-size: 1.1rem; cursor: pointer; padding: 0 .3rem;
+    }
+    .del:hover { color: #c0392b; }
+    .add {
+      width: 100%; padding: .5rem; border: 1px dashed #cfc8be; border-radius: 8px;
+      background: none; cursor: pointer; font: inherit; color: var(--muted);
+    }
+    .add:hover { border-color: var(--accent); color: var(--accent); }
+    .days { display: flex; gap: 3px; }
+    .days button {
+      width: 2.1rem; padding: .25rem 0; font: inherit; font-size: .75rem; border: 1px solid #d7d1c8;
+      border-radius: 5px; background: #fff; cursor: pointer; color: var(--muted);
+    }
+    .days button.on { background: var(--accent); border-color: var(--accent); color: #fff; }
+    .prio { display: flex; align-items: center; gap: .4rem; font-size: .8rem; color: var(--muted); }
+    .prio input[type=range] { flex: 1; }
+    .prio b { color: var(--ink); min-width: 6.5rem; font-weight: 600; }
+
+    .main { display: grid; gap: 1.25rem; min-width: 0; }
+    .toolbar {
+      display: flex; align-items: center; justify-content: space-between; gap: .75rem; flex-wrap: wrap;
+      padding: .75rem 1rem;
+    }
+    .toolbar h2 { font-size: 1.15rem; }
+    .btn {
+      font: inherit; font-size: .88rem; padding: .4rem .8rem; border-radius: 7px;
+      border: 1px solid #d7d1c8; background: #fff; cursor: pointer; color: var(--ink);
+    }
+    .btn:hover { border-color: var(--accent); }
+    .btn.primary { background: var(--accent); border-color: var(--accent); color: #fff; }
+
+    .summary { padding: 1rem; display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 1rem; }
+    .summary h4 { font-size: .85rem; text-transform: uppercase; letter-spacing: .04em; color: var(--muted); margin-bottom: .5rem; }
+    .bar { margin-bottom: .55rem; }
+    .bar .top { display: flex; justify-content: space-between; font-size: .85rem; }
+    .bar .track { height: 7px; background: #f0ece6; border-radius: 4px; overflow: hidden; margin-top: 3px; }
+    .bar .fill { height: 100%; border-radius: 4px; }
+    .stat { font-size: .9rem; margin-bottom: .3rem; }
+    .stat b { font-size: 1.05rem; }
+    .warn { font-size: .85rem; color: #9a5b12; background: #fff6e8; border: 1px solid #f3dfbd; border-radius: 7px; padding: .45rem .6rem; margin-bottom: .4rem; }
+    .ok { font-size: .85rem; color: #2f7a52; }
+
+    .cal-wrap { overflow-x: auto; }
+    .cal { display: grid; grid-template-columns: 52px repeat(7, minmax(92px, 1fr)); min-width: 720px; }
+    .cal .head {
+      position: sticky; top: 0; background: var(--card); z-index: 3; text-align: center;
+      padding: .5rem 0; border-bottom: 1px solid var(--line); font-size: .85rem; font-weight: 600;
+    }
+    .cal .head small { display: block; font-weight: 400; color: var(--muted); }
+    .cal .head.today { color: var(--accent); }
+    .times { position: relative; }
+    .times span { position: absolute; right: 6px; font-size: .7rem; color: var(--muted); transform: translateY(-50%); }
+    .col { position: relative; border-left: 1px solid var(--line); }
+    .col.today { background: #f7faff; }
+    .hourline { position: absolute; left: 0; right: 0; border-top: 1px solid #f2eee8; }
+    .blk {
+      position: absolute; left: 3px; right: 3px; border-radius: 6px; padding: 2px 5px;
+      font-size: .72rem; line-height: 1.25; overflow: hidden; color: #fff; cursor: default;
+      box-shadow: 0 1px 2px rgba(0,0,0,.08);
+    }
+    .blk b { display: block; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .blk.flex { cursor: pointer; }
+    .blk.flex:hover { filter: brightness(1.05); outline: 2px solid rgba(0,0,0,.15); }
+    .blk.done { opacity: .45; }
+    .blk.done b::before { content: "✓ "; }
+    .blk.fixed { background: #5b5764; }
+    .blk.event { background: #8a6d3b; }
+    .blk.meal { background: #e9e2d6; color: #5c5346; box-shadow: none; }
+    .blk.wind { background: repeating-linear-gradient(45deg, #eef0f6, #eef0f6 6px, #e4e7f0 6px, #e4e7f0 12px); color: #6c7390; box-shadow: none; }
+    .blk.sleep { background: var(--sleep); color: #6c7390; box-shadow: none; left: 0; right: 0; border-radius: 0; }
+    .blk.conflict { outline: 2px solid #d9534f; }
+
+    .legend { display: flex; flex-wrap: wrap; gap: .4rem .9rem; padding: .6rem 1rem; border-top: 1px solid var(--line); font-size: .8rem; color: var(--muted); }
+    .legend i { display: inline-block; width: .75rem; height: .75rem; border-radius: 3px; margin-right: .3rem; vertical-align: -1px; }
+
+    footer {
+      text-align: center; padding: 1.5rem; border-top: 1px solid var(--line);
+      font-size: .9rem; color: var(--muted); margin-top: 1rem;
+    }
+
+    @media print {
+      header.site, .side, .toolbar .btn, footer, .legend { display: none !important; }
+      .layout { grid-template-columns: 1fr; padding: 0; }
+      .panel { border: none; }
+      .cal .head { position: static; }
+    }
+  </style>
+</head>
+<body>
+  <header class="site">
+    <h1>Managing Hours in the Day</h1>
+    <nav>
+      <a href="index.html">Home</a>
+      <a href="planner.html" class="active">Weekly Planner</a>
+    </nav>
+  </header>
+
+  <div class="layout">
+    <aside class="side panel">
+      <div class="tabs">
+        <button data-tab="week" class="active">This week</button>
+        <button data-tab="fixed">Classes</button>
+        <button data-tab="basics">Sleep &amp; meals</button>
+      </div>
+      <div class="tab-body" id="tab-body"></div>
+    </aside>
+
+    <section class="main">
+      <div class="panel">
+        <div class="toolbar">
+          <div style="display:flex;gap:.4rem;align-items:center">
+            <button class="btn" id="prev" title="Previous week">‹</button>
+            <button class="btn" id="today">This week</button>
+            <button class="btn" id="next" title="Next week">›</button>
+          </div>
+          <h2 id="week-label"></h2>
+          <div style="display:flex;gap:.4rem">
+            <button class="btn" onclick="window.print()">Print</button>
+          </div>
+        </div>
+        <div class="cal-wrap"><div class="cal" id="cal"></div></div>
+        <div class="legend" id="legend"></div>
+      </div>
+
+      <div class="panel summary" id="summary"></div>
+    </section>
+  </div>
+
+  <footer>
+    <p>&copy; 2026 Norah Meeuwsen</p>
+  </footer>
+
+<script>
+(() => {
+  // ---------- helpers ----------
+  const DAYS = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
+  const STORE = 'hoursPlanner.v1';
+  const PRIO = ['Skip this week', 'Low', 'Some', 'Medium', 'High', 'Top priority'];
+  const PREFS = { any: 'Any time', morning: 'Mornings', afternoon: 'Afternoons', evening: 'Evenings' };
+  const BLOCKS = [30, 45, 60, 90, 120, 180];
+  const PX = 0.9; // pixels per minute in the calendar
+  const PALETTE = ['#4f7cac', '#7a5ea8', '#3f9a6b', '#e08a3c', '#d9667a', '#2a9d9f', '#b5838d', '#6d8b3d'];
+
+  const pad = n => String(n).padStart(2, '0');
+  const uid = () => Math.random().toString(36).slice(2, 9);
+  const toMin = t => { const [h, m] = String(t || '0:0').split(':').map(Number); return (h || 0) * 60 + (m || 0); };
+  const fmt = min => {
+    min = ((min % 1440) + 1440) % 1440;
+    let h = Math.floor(min / 60); const m = min % 60; const ap = h < 12 ? 'am' : 'pm';
+    h = h % 12 || 12;
+    return m ? `${h}:${pad(m)}${ap}` : `${h}${ap}`;
+  };
+  const hrs = min => { const h = Math.round(min / 6) / 10; return `${h}h`; };
+  const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  const mondayOf = date => { const d = new Date(date); d.setHours(0, 0, 0, 0); d.setDate(d.getDate() - ((d.getDay() + 6) % 7)); return d; };
+  const keyOf = d => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
+  const dateOfKey = k => { const [y, m, d] = k.split('-').map(Number); return new Date(y, m - 1, d); };
+  const addDays = (d, n) => { const x = new Date(d); x.setDate(x.getDate() + n); return x; };
+
+  // ---------- state ----------
+  function defaultGoals() {
+    return [
+      { id: uid(), name: 'Homework', color: '#4f7cac', hours: 10, priority: 4, pref: 'afternoon', maxBlock: 120 },
+      { id: uid(), name: 'Studying', color: '#7a5ea8', hours: 6, priority: 4, pref: 'morning', maxBlock: 90 },
+      { id: uid(), name: 'Exercise', color: '#3f9a6b', hours: 3, priority: 3, pref: 'morning', maxBlock: 60 },
+      { id: uid(), name: 'Socializing', color: '#e08a3c', hours: 6, priority: 3, pref: 'evening', maxBlock: 120 },
+      { id: uid(), name: 'Relaxing', color: '#d9667a', hours: 6, priority: 3, pref: 'evening', maxBlock: 90 },
+    ];
+  }
+  function defaultState() {
+    return {
+      settings: {
+        sleepHours: 8, weekdayWake: '08:00', weekendWake: '09:30', windDown: 30, breakMin: 10,
+        meals: [
+          { id: uid(), name: 'Breakfast', time: '08:15', dur: 30 },
+          { id: uid(), name: 'Lunch', time: '12:30', dur: 45 },
+          { id: uid(), name: 'Dinner', time: '18:30', dur: 60 },
+        ],
+      },
+      commitments: [
+        { id: uid(), name: 'Intro to Psychology', days: [0, 2, 4], start: '10:00', end: '10:50' },
+        { id: uid(), name: 'Calculus I', days: [1, 3], start: '11:00', end: '12:15' },
+        { id: uid(), name: 'English Composition', days: [1, 3], start: '14:00', end: '15:15' },
+        { id: uid(), name: 'Biology Lab', days: [2], start: '13:00', end: '15:50' },
+        { id: uid(), name: 'Campus job', days: [4], start: '15:00', end: '18:00' },
+      ],
+      weeks: {},
+    };
+  }
+
+  let state;
+  try { state = JSON.parse(localStorage.getItem(STORE)) || defaultState(); }
+  catch { state = defaultState(); }
+  const save = () => localStorage.setItem(STORE, JSON.stringify(state));
+
+  let weekKey = keyOf(mondayOf(new Date()));
+  let tab = 'week';
+
+  function getWeek(key) {
+    if (!state.weeks[key]) {
+      // Carry this week's priorities forward from the most recent earlier week.
+      const prior = Object.keys(state.weeks).filter(k => k < key).sort().pop();
+      const goals = prior
+        ? state.weeks[prior].goals.map(g => ({ ...g }))
+        : defaultGoals();
+      state.weeks[key] = { goals, deadlines: [], events: [], done: {} };
+    }
+    return state.weeks[key];
+  }
+
+  // ---------- scheduler ----------
+  function subtract(intervals, a, b) {
+    const out = [];
+    for (const [s, e] of intervals) {
+      if (b <= s || a >= e) { out.push([s, e]); continue; }
+      if (a > s) out.push([s, a]);
+      if (b < e) out.push([b, e]);
+    }
+    return out;
+  }
+  const overlaps = (a, b, c, d) => a < d && c < b;
+
+  function plan(week) {
+    const s = state.settings;
+    const sleep = Math.round(s.sleepHours * 60);
+    const wakeOf = d => toMin(d >= 5 ? s.weekendWake : s.weekdayWake);
+    const brk = Number(s.breakMin) || 0;
+    const wind = Number(s.windDown) || 0;
+    const blocks = [];
+    const warnings = [];
+
+    const days = DAYS.map((_, d) => {
+      const start = wakeOf(d);
+      const end = wakeOf((d + 1) % 7) + 1440 - sleep;
+      return { start, end, free: [[start, end - wind]], busy: [] };
+    });
+
+    const block = (b) => { blocks.push(b); days[b.day].busy.push([b.start, b.end]); };
+
+    // Fixed: classes and other recurring commitments, plus this week's one-off events.
+    const fixedItems = [];
+    for (const c of state.commitments) for (const d of c.days) fixedItems.push({ ...c, day: d, kind: 'fixed' });
+    for (const e of week.events) fixedItems.push({ ...e, days: [e.day], kind: 'event' });
+    for (const c of fixedItems) {
+      let a = toMin(c.start), b = toMin(c.end);
+      if (b <= a) b += 1440;
+      const day = days[c.day];
+      const conflict = a < day.start || b > day.end;
+      if (conflict) warnings.push(`${esc(c.name)} on ${DAYS[c.day]} cuts into your sleep. Consider an earlier bedtime or a later wake-up that day.`);
+      block({ day: c.day, start: a, end: b, name: c.name, kind: c.kind, conflict });
+      day.free = subtract(day.free, a - brk, b + brk);
+    }
+
+    // Meals: placed as close to the preferred time as possible.
+    for (let d = 0; d < 7; d++) {
+      const day = days[d];
+      for (const m of s.meals) {
+        const want = toMin(m.time), dur = Number(m.dur) || 30;
+        let placed = false;
+        for (let off = 0; off <= 120 && !placed; off += 15) {
+          for (const t of off ? [want + off, want - off] : [want]) {
+            if (t < day.start || t + dur > day.end - wind) continue;
+            if (day.busy.some(([a, b]) => overlaps(t, t + dur, a, b))) continue;
+            block({ day: d, start: t, end: t + dur, name: m.name, kind: 'meal' });
+            day.free = subtract(day.free, t - brk, t + dur + brk);
+            placed = true; break;
+          }
+        }
+        if (!placed) warnings.push(`Couldn't find time for ${esc(m.name)} on ${DAYS[d]}.`);
+      }
+      if (wind) blocks.push({ day: d, start: day.end - wind, end: day.end, name: 'Wind down', kind: 'wind' });
+    }
+
+    // Flexible work: deadlines first, then weekly goals, weighted by priority.
+    const items = [];
+    for (const dl of week.deadlines) {
+      const need = Math.round((Number(dl.hours) || 0) * 60 / 15) * 15;
+      if (need > 0) items.push({ key: 'dl:' + dl.id, name: dl.name, color: '#c0563f', target: need, remaining: need,
+        weight: 7, pref: 'any', maxBlock: 120, due: Number(dl.due), deadline: true, placedByDay: Array(7).fill(0) });
+    }
+    for (const g of week.goals) {
+      const need = Math.round((Number(g.hours) || 0) * 60 / 15) * 15;
+      if (need > 0 && g.priority > 0) items.push({ key: 'g:' + g.id, name: g.name, color: g.color, target: need, remaining: need,
+        weight: Number(g.priority), pref: g.pref, maxBlock: Number(g.maxBlock) || 90, placedByDay: Array(7).fill(0) });
+    }
+
+    const prefWindow = (pref, day) => {
+      if (pref === 'morning') return [day.start, 12 * 60];
+      if (pref === 'afternoon') return [12 * 60, 17 * 60];
+      if (pref === 'evening') return [17 * 60, day.end];
+      return [day.start, day.end];
+    };
+
+    function bestSlot(item, len) {
+      let best = null;
+      for (let d = 0; d < 7; d++) {
+        if (item.deadline && !(d < item.due || (item.due === 0 && d === 0))) continue;
+        const day = days[d];
+        const [ps, pe] = prefWindow(item.pref, day);
+        for (const [fs, fe] of day.free) {
+          const first = Math.ceil(fs / 15) * 15;
+          for (let t = first; t + len <= fe; t += 15) {
+            let sc = 0;
+            if (item.pref !== 'any') {
+              if (t >= ps && t + len <= pe) sc += 4;
+              else if (overlaps(t, t + len, ps, pe)) sc += 1.5;
+            }
+            sc -= item.placedByDay[d] / 30;            // spread across the week
+            if (t === first) sc += 0.6;                // keep free time in bigger chunks
+            if (item.deadline) sc += (item.due - d) * 0.3; // don't leave it to the last minute
+            sc -= t / 1440 * 0.2;                      // tiny tie-break: earlier is fine
+            if (!best || sc > best.sc) best = { sc, d, t };
+          }
+        }
+      }
+      return best;
+    }
+
+    const stuck = new Set();
+    for (let guard = 0; guard < 500; guard++) {
+      const open = items.filter(i => i.remaining >= 15 && !stuck.has(i));
+      if (!open.length) break;
+      open.sort((a, b) => b.weight * b.remaining / b.target - a.weight * a.remaining / a.target);
+      const item = open[0];
+      let len = Math.min(item.maxBlock, item.remaining);
+      let slot = null;
+      while (len >= Math.min(30, item.remaining)) {
+        slot = bestSlot(item, len);
+        if (slot) break;
+        len -= 15;
+      }
+      if (!slot) { stuck.add(item); continue; }
+      const day = days[slot.d];
+      block({ day: slot.d, start: slot.t, end: slot.t + len, name: item.name, kind: 'flex', color: item.color, key: item.key });
+      day.free = subtract(day.free, slot.t, slot.t + len + brk);
+      item.remaining -= len;
+      item.placedByDay[slot.d] += len;
+    }
+
+    for (const i of items) {
+      if (i.remaining >= 15) {
+        warnings.push(i.deadline
+          ? `Only fit ${hrs(i.target - i.remaining)} of ${hrs(i.target)} for <b>${esc(i.name)}</b> before it's due. Try lowering other priorities this week.`
+          : `Fit ${hrs(i.target - i.remaining)} of ${hrs(i.target)} for <b>${esc(i.name)}</b>. Lower another goal or raise this one's priority.`);
+      }
+    }
+
+    const freeLeft = days.reduce((sum, d) => sum + d.free.reduce((a, [s, e]) => a + (e - s >= 30 ? e - s : 0), 0), 0);
+    return { blocks, days, items, warnings, freeLeft, sleep };
+  }
+
+  // ---------- rendering: calendar + summary ----------
+  function render() {
+    const week = getWeek(weekKey);
+    const result = plan(week);
+    const monday = dateOfKey(weekKey);
+    const todayKey = keyOf(mondayOf(new Date()));
+    const todayIdx = weekKey === todayKey ? (new Date().getDay() + 6) % 7 : -1;
+
+    document.getElementById('week-label').textContent =
+      `Week of ${monday.toLocaleDateString(undefined, { month: 'long', day: 'numeric' })}`;
+
+    const gStart = Math.floor((Math.min(...result.days.map(d => d.start)) - 60) / 60) * 60;
+    const gEnd = Math.ceil((Math.max(...result.days.map(d => d.end), ...result.blocks.map(b => b.end)) + 60) / 60) * 60;
+    const H = (gEnd - gStart) * PX;
+    const y = m => (m - gStart) * PX;
+
+    let html = '<div class="head"></div>';
+    DAYS.forEach((d, i) => {
+      const date = addDays(monday, i);
+      html += `<div class="head${i === todayIdx ? ' today' : ''}">${d}<small>${date.getMonth() + 1}/${date.getDate()}</small></div>`;
+    });
+    html += `<div class="times" style="height:${H}px">`;
+    for (let m = gStart; m <= gEnd; m += 60) html += `<span style="top:${y(m)}px">${fmt(m)}</span>`;
+    html += '</div>';
+
+    for (let d = 0; d < 7; d++) {
+      const day = result.days[d];
+      html += `<div class="col${d === todayIdx ? ' today' : ''}" style="height:${H}px">`;
+      for (let m = gStart; m <= gEnd; m += 60) html += `<div class="hourline" style="top:${y(m)}px"></div>`;
+      html += `<div class="blk sleep" style="top:0;height:${Math.max(0, y(day.start))}px"></div>`;
+      html += `<div class="blk sleep" style="top:${y(day.end)}px;height:${H - y(day.end)}px"><b>Sleep · ${hrs(result.sleep)}</b></div>`;
+      for (const b of result.blocks.filter(b => b.day === d)) {
+        const sig = `${b.key}|${d}|${b.start}`;
+        const done = b.kind === 'flex' && week.done[sig];
+        const h = (b.end - b.start) * PX;
+        const style = `top:${y(b.start)}px;height:${h - 1}px;${b.color ? `background:${b.color};` : ''}`;
+        const time = h > 36 ? `<span>${fmt(b.start)}–${fmt(b.end)}</span>` : '';
+        const title = `${b.name} · ${fmt(b.start)}–${fmt(b.end)}${b.kind === 'flex' ? ' (click to mark done)' : ''}`;
+        html += `<div class="blk ${b.kind}${done ? ' done' : ''}${b.conflict ? ' conflict' : ''}" style="${style}" title="${esc(title)}"${b.kind === 'flex' ? ` data-sig="${esc(sig)}"` : ''}><b>${esc(b.name)}</b>${time}</div>`;
+      }
+      html += '</div>';
+    }
+    document.getElementById('cal').innerHTML = html;
+
+    // legend
+    const leg = [['#5b5764', 'Classes & work'], ['#8a6d3b', 'One-off events'], ['#e9e2d6', 'Meals'], ['#e4e7f0', 'Sleep & wind-down']];
+    if (week.deadlines.length) leg.push(['#c0563f', 'Deadlines']);
+    for (const g of week.goals) if (g.priority > 0 && g.hours > 0) leg.push([g.color, g.name]);
+    document.getElementById('legend').innerHTML = leg.map(([c, n]) => `<span><i style="background:${c}"></i>${esc(n)}</span>`).join('') +
+      '<span style="margin-left:auto">Tip: click a colored block to mark it done.</span>';
+
+    // summary
+    const bars = result.items.map(i => {
+      const got = i.target - i.remaining;
+      const pct = Math.min(100, Math.round(got / i.target * 100));
+      return `<div class="bar"><div class="top"><span>${esc(i.name)}${i.deadline ? ` <small style="color:var(--muted)">due ${DAYS[i.due]}</small>` : ''}</span><span>${hrs(got)} / ${hrs(i.target)}</span></div>
+        <div class="track"><div class="fill" style="width:${pct}%;background:${i.color}"></div></div></div>`;
+    }).join('') || '<p class="hint">Add goals in the “This week” tab.</p>';
+
+    const flexMin = result.blocks.filter(b => b.kind === 'flex').reduce((a, b) => a + b.end - b.start, 0);
+    const classMin = result.blocks.filter(b => b.kind === 'fixed' || b.kind === 'event').reduce((a, b) => a + b.end - b.start, 0);
+    const doneCount = Object.keys(week.done).length;
+
+    document.getElementById('summary').innerHTML = `
+      <div><h4>Goals this week</h4>${bars}</div>
+      <div><h4>Your week at a glance</h4>
+        <div class="stat">Sleep: <b>${hrs(result.sleep)}</b> every night</div>
+        <div class="stat">Classes &amp; commitments: <b>${hrs(classMin)}</b></div>
+        <div class="stat">Planned goal time: <b>${hrs(flexMin)}</b></div>
+        <div class="stat">Unplanned free time left: <b>${hrs(result.freeLeft)}</b></div>
+        <div class="stat">Blocks marked done: <b>${doneCount}</b></div>
+      </div>
+      <div><h4>Heads up</h4>${result.warnings.length
+        ? result.warnings.map(w => `<div class="warn">${w}</div>`).join('')
+        : '<p class="ok">Everything fits, including a full night of sleep.</p>'}</div>`;
+  }
+
+  // ---------- rendering: side panel ----------
+  const dayButtons = (days, attr) => `<div class="days">${DAYS.map((d, i) =>
+    `<button type="button" class="${days.includes(i) ? 'on' : ''}" ${attr} data-day="${i}">${d[0]}${d[1]}</button>`).join('')}</div>`;
+  const daySelect = (val, attr, label) => `<select ${attr}>${DAYS.map((d, i) => `<option value="${i}"${+val === i ? ' selected' : ''}>${label ? label(d) : d}</option>`).join('')}</select>`;
+
+  function renderSide() {
+    const week = getWeek(weekKey);
+    const s = state.settings;
+    let h = '';
+    if (tab === 'week') {
+      h += `<h3>What matters this week?</h3>
+        <p class="hint">Set how many hours you want for each area and how important it is right now. Higher priority goals get the best times first. Changes only affect this week; next week starts from these.</p>`;
+      for (const g of week.goals) {
+        h += `<div class="row" data-goal="${g.id}">
+          <div class="line">
+            <input type="color" value="${esc(g.color)}" data-f="color">
+            <input type="text" value="${esc(g.name)}" data-f="name">
+            <label>Hours<input type="number" min="0" max="60" step="0.5" value="${g.hours}" data-f="hours"></label>
+            <button class="del" data-act="del-goal" title="Remove">×</button>
+          </div>
+          <div class="prio"><input type="range" min="0" max="5" value="${g.priority}" data-f="priority"><b>${PRIO[g.priority]}</b></div>
+          <div class="line">
+            <label>Best time<select data-f="pref">${Object.entries(PREFS).map(([k, v]) => `<option value="${k}"${g.pref === k ? ' selected' : ''}>${v}</option>`).join('')}</select></label>
+            <label>Longest session<select data-f="maxBlock">${BLOCKS.map(b => `<option value="${b}"${+g.maxBlock === b ? ' selected' : ''}>${b < 60 ? b + ' min' : b / 60 + ' hr'}</option>`).join('')}</select></label>
+          </div>
+        </div>`;
+      }
+      h += `<button class="add" data-act="add-goal">+ Add something else (clubs, reading, a hobby…)</button>`;
+
+      h += `<h3>Deadlines this week</h3>
+        <p class="hint">Papers, problem sets, exams to prep for. These get scheduled first, before the day they're due.</p>`;
+      for (const dl of week.deadlines) {
+        h += `<div class="row" data-dl="${dl.id}"><div class="line">
+          <input type="text" value="${esc(dl.name)}" data-f="name" placeholder="e.g. Psych essay">
+          <button class="del" data-act="del-dl" title="Remove">×</button></div>
+          <div class="line"><label>Hours of work<input type="number" min="0.5" max="40" step="0.5" value="${dl.hours}" data-f="hours"></label>
+          <label>Due${daySelect(dl.due, 'data-f="due"')}</label></div></div>`;
+      }
+      h += `<button class="add" data-act="add-dl">+ Add a deadline</button>`;
+
+      h += `<h3>One-off events this week</h3>
+        <p class="hint">Club meetings, appointments, a game, anything that's just this week.</p>`;
+      for (const e of week.events) {
+        h += `<div class="row" data-ev="${e.id}"><div class="line">
+          <input type="text" value="${esc(e.name)}" data-f="name" placeholder="e.g. Doctor's appointment">
+          <button class="del" data-act="del-ev" title="Remove">×</button></div>
+          <div class="line"><label>Day${daySelect(e.day, 'data-f="day"')}</label>
+          <label>Start<input type="time" value="${e.start}" data-f="start"></label>
+          <label>End<input type="time" value="${e.end}" data-f="end"></label></div></div>`;
+      }
+      h += `<button class="add" data-act="add-ev">+ Add an event</button>`;
+    }
+
+    if (tab === 'fixed') {
+      h += `<h3>Classes &amp; regular commitments</h3>
+        <p class="hint">Things that happen at the same time every week: classes, labs, a job, practice. These stay the same from week to week. The examples below are just a starting point, so edit or delete them.</p>`;
+      for (const c of state.commitments) {
+        h += `<div class="row" data-c="${c.id}"><div class="line">
+          <input type="text" value="${esc(c.name)}" data-f="name" placeholder="e.g. Chemistry 101">
+          <button class="del" data-act="del-c" title="Remove">×</button></div>
+          ${dayButtons(c.days, 'data-act="toggle-day"')}
+          <div class="line"><label>Start<input type="time" value="${c.start}" data-f="start"></label>
+          <label>End<input type="time" value="${c.end}" data-f="end"></label></div></div>`;
+      }
+      h += `<button class="add" data-act="add-c">+ Add a class or commitment</button>`;
+    }
+
+    if (tab === 'basics') {
+      h += `<h3>Sleep</h3>
+        <p class="hint">Your plan always protects this much sleep. Bedtime is worked out from when you need to be up the next morning.</p>
+        <div class="row"><div class="line">
+          <label>Hours of sleep<input type="number" min="5" max="11" step="0.5" value="${s.sleepHours}" data-s="sleepHours"></label>
+          <label>Wake up (Mon–Fri)<input type="time" value="${s.weekdayWake}" data-s="weekdayWake"></label>
+          <label>Wake up (Sat–Sun)<input type="time" value="${s.weekendWake}" data-s="weekendWake"></label>
+        </div><div class="line">
+          <label>Wind-down before bed (min)<input type="number" min="0" max="120" step="15" value="${s.windDown}" data-s="windDown"></label>
+          <label>Break between things (min)<input type="number" min="0" max="30" step="5" value="${s.breakMin}" data-s="breakMin"></label>
+        </div></div>`;
+      h += `<h3>Meals</h3><p class="hint">Meals move up to 2 hours earlier or later to fit around classes.</p>`;
+      for (const m of s.meals) {
+        h += `<div class="row" data-meal="${m.id}"><div class="line">
+          <input type="text" value="${esc(m.name)}" data-f="name">
+          <label>Time<input type="time" value="${m.time}" data-f="time"></label>
+          <label>Minutes<input type="number" min="10" max="120" step="5" value="${m.dur}" data-f="dur"></label>
+          <button class="del" data-act="del-meal" title="Remove">×</button></div></div>`;
+      }
+      h += `<button class="add" data-act="add-meal">+ Add a meal</button>`;
+      h += `<h3>Start over</h3><p class="hint">Your plan is saved in this browser only.</p>
+        <button class="btn" data-act="reset">Reset everything</button>`;
+    }
+    document.getElementById('tab-body').innerHTML = h;
+  }
+
+  // ---------- events ----------
+  const body = document.getElementById('tab-body');
+  const update = (full) => { save(); if (full) renderSide(); render(); };
+
+  function findTarget(el) {
+    const week = getWeek(weekKey);
+    const row = el.closest('[data-goal],[data-dl],[data-ev],[data-c],[data-meal]');
+    if (!row) return null;
+    if (row.dataset.goal) return week.goals.find(x => x.id === row.dataset.goal);
+    if (row.dataset.dl) return week.deadlines.find(x => x.id === row.dataset.dl);
+    if (row.dataset.ev) return week.events.find(x => x.id === row.dataset.ev);
+    if (row.dataset.c) return state.commitments.find(x => x.id === row.dataset.c);
+    if (row.dataset.meal) return state.settings.meals.find(x => x.id === row.dataset.meal);
+  }
+
+  body.addEventListener('input', e => {
+    const el = e.target;
+    if (el.dataset.s) {
+      const v = el.type === 'number' ? Number(el.value) : el.value;
+      if (el.type === 'number' && el.value === '') return;
+      state.settings[el.dataset.s] = v;
+      return update(false);
+    }
+    const f = el.dataset.f; if (!f) return;
+    const t = findTarget(el); if (!t) return;
+    let v = el.value;
+    if (el.type === 'number' || el.type === 'range' || ['due', 'day', 'maxBlock'].includes(f)) {
+      if (v === '') return;
+      v = Number(v);
+    }
+    if (el.type === 'time' && !v) return;
+    t[f] = v;
+    if (f === 'priority') el.nextElementSibling.textContent = PRIO[v];
+    update(false);
+  });
+
+  body.addEventListener('click', e => {
+    const btn = e.target.closest('[data-act]'); if (!btn) return;
+    const week = getWeek(weekKey);
+    const t = findTarget(btn);
+    const rm = (arr) => arr.splice(arr.indexOf(t), 1);
+    switch (btn.dataset.act) {
+      case 'add-goal': week.goals.push({ id: uid(), name: 'New activity', color: PALETTE[week.goals.length % PALETTE.length], hours: 2, priority: 3, pref: 'any', maxBlock: 60 }); break;
+      case 'del-goal': rm(week.goals); break;
+      case 'add-dl': week.deadlines.push({ id: uid(), name: '', hours: 3, due: 4 }); break;
+      case 'del-dl': rm(week.deadlines); break;
+      case 'add-ev': week.events.push({ id: uid(), name: '', day: 2, start: '19:00', end: '20:00' }); break;
+      case 'del-ev': rm(week.events); break;
+      case 'add-c': state.commitments.push({ id: uid(), name: '', days: [0, 2, 4], start: '09:00', end: '09:50' }); break;
+      case 'del-c': rm(state.commitments); break;
+      case 'toggle-day': {
+        const d = Number(btn.dataset.day);
+        t.days = t.days.includes(d) ? t.days.filter(x => x !== d) : [...t.days, d].sort();
+        break;
+      }
+      case 'add-meal': state.settings.meals.push({ id: uid(), name: 'Snack', time: '15:30', dur: 15 }); break;
+      case 'del-meal': rm(state.settings.meals); break;
+      case 'reset':
+        if (!confirm('Erase all your classes, goals and weeks and start fresh?')) return;
+        state = defaultState(); break;
+      default: return;
+    }
+    update(true);
+  });
+
+  document.querySelectorAll('.tabs button').forEach(b => b.addEventListener('click', () => {
+    tab = b.dataset.tab;
+    document.querySelectorAll('.tabs button').forEach(x => x.classList.toggle('active', x === b));
+    renderSide();
+  }));
+
+  document.getElementById('cal').addEventListener('click', e => {
+    const blk = e.target.closest('[data-sig]'); if (!blk) return;
+    const week = getWeek(weekKey);
+    const sig = blk.dataset.sig;
+    if (week.done[sig]) delete week.done[sig]; else week.done[sig] = true;
+    update(false);
+  });
+
+  const shiftWeek = n => { weekKey = keyOf(addDays(dateOfKey(weekKey), 7 * n)); save(); renderSide(); render(); };
+  document.getElementById('prev').onclick = () => shiftWeek(-1);
+  document.getElementById('next').onclick = () => shiftWeek(1);
+  document.getElementById('today').onclick = () => { weekKey = keyOf(mondayOf(new Date())); renderSide(); render(); };
+
+  renderSide();
+  render();
+  save();
+})();
+</script>
+</body>
+</html>
