@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Managing Hours in the Day</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+      color: #2d2a32;
+      background: #faf8f5;
+      line-height: 1.6;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+    header {
+      padding: 1.25rem 2rem;
+      border-bottom: 1px solid #e8e3dc;
+    }
+    header h1 { font-size: 1.1rem; font-weight: 600; }
+    main {
+      flex: 1;
+      max-width: 760px;
+      margin: 0 auto;
+      padding: 4rem 2rem;
+    }
+    .hero h2 {
+      font-size: clamp(2rem, 5vw, 3rem);
+      line-height: 1.15;
+      margin-bottom: 1rem;
+    }
+    .hero p { font-size: 1.15rem; color: #5c5663; margin-bottom: 3rem; }
+    .cards {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 1rem;
+    }
+    .card {
+      background: #fff;
+      border: 1px solid #e8e3dc;
+      border-radius: 10px;
+      padding: 1.5rem;
+    }
+    .card h3 { font-size: 1.05rem; margin-bottom: 0.4rem; }
+    .card p { font-size: 0.95rem; color: #5c5663; }
+    footer {
+      text-align: center;
+      padding: 1.5rem;
+      border-top: 1px solid #e8e3dc;
+      font-size: 0.9rem;
+      color: #5c5663;
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>Managing Hours in the Day</h1>
+  </header>
+
+  <main>
+    <section class="hero">
+      <h2>There are only so many hours in the day.</h2>
+      <p>How do you get everything done while still making time for sleep and relaxation?</p>
+    </section>
+
+    <section class="cards">
+      <div class="card">
+        <h3>Work</h3>
+        <p>Focus on what matters most and plan your day around it.</p>
+      </div>
+      <div class="card">
+        <h3>Sleep</h3>
+        <p>Protect your rest so you have energy for everything else.</p>
+      </div>
+      <div class="card">
+        <h3>Relaxation</h3>
+        <p>Make room for the things that help you recharge.</p>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <p>&copy; 2026 Norah Meeuwsen</p>
+  </footer>
+</body>
+</html>
