@@ -4,159 +4,217 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Weekly Planner · Managing Hours in the Day</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600;9..144,700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
   <style>
     * { box-sizing: border-box; margin: 0; padding: 0; }
     :root {
-      --ink: #2d2a32;
-      --muted: #6b6572;
-      --line: #e8e3dc;
-      --bg: #faf8f5;
+      --ink: #241d38;
+      --muted: #6a6380;
+      --line: #ece5dc;
+      --bg: #fbf7f2;
       --card: #fff;
-      --accent: #4f7cac;
-      --sleep: #eef0f6;
+      --accent: #6b5bd6;
+      --accent-soft: #ece9fb;
+      --night: #2f2a52;
+      --serif: "Fraunces", Georgia, serif;
+      --sans: "Plus Jakarta Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
+      --shadow: 0 1px 2px rgba(36, 29, 56, .04), 0 12px 32px -16px rgba(36, 29, 56, .18);
     }
     body {
-      font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+      font-family: var(--sans);
       color: var(--ink);
-      background: var(--bg);
+      background:
+        radial-gradient(900px 500px at 100% -10%, #fbe3d8 0%, transparent 60%),
+        radial-gradient(800px 500px at -10% 10%, #e7e3fb 0%, transparent 55%),
+        var(--bg);
+      background-attachment: fixed;
       line-height: 1.5;
       font-size: 15px;
     }
     a { color: var(--accent); }
+
     header.site {
       display: flex; align-items: center; justify-content: space-between;
-      padding: 1rem 1.5rem; border-bottom: 1px solid var(--line); background: var(--card);
+      padding: 1rem 1.5rem;
     }
-    header.site h1 { font-size: 1.05rem; font-weight: 600; }
-    header.site nav a { margin-left: 1.25rem; text-decoration: none; color: var(--muted); font-weight: 500; }
-    header.site nav a.active { color: var(--ink); }
+    .brand { display: flex; align-items: center; gap: .6rem; text-decoration: none; color: var(--ink); }
+    .brand svg { width: 32px; height: 32px; }
+    .brand span { font-family: var(--serif); font-weight: 600; font-size: 1.1rem; }
+    header.site nav { display: flex; gap: .3rem; background: rgba(255,255,255,.7); padding: .25rem; border-radius: 999px; border: 1px solid var(--line); }
+    header.site nav a { text-decoration: none; color: var(--muted); font-weight: 600; font-size: .88rem; padding: .4rem .9rem; border-radius: 999px; }
+    header.site nav a.active { color: #fff; background: var(--ink); }
+    header.site nav a, .brand span { white-space: nowrap; }
+    @media (max-width: 480px) { .brand span { display: none; } }
 
     .layout {
       display: grid;
-      grid-template-columns: 380px 1fr;
+      grid-template-columns: 390px 1fr;
       gap: 1.25rem;
-      padding: 1.25rem 1.5rem;
+      padding: .5rem 1.5rem 1.5rem;
       align-items: start;
     }
     @media (max-width: 980px) { .layout { grid-template-columns: 1fr; } }
 
-    .panel { background: var(--card); border: 1px solid var(--line); border-radius: 10px; }
-    .tabs { display: flex; border-bottom: 1px solid var(--line); }
+    .panel { background: var(--card); border: 1px solid rgba(236, 229, 220, .8); border-radius: 20px; box-shadow: var(--shadow); }
+    .side { position: sticky; top: 1rem; max-height: calc(100vh - 2rem); overflow: auto; }
+    @media (max-width: 980px) { .side { position: static; max-height: none; } }
+    .tabs { display: flex; gap: .25rem; padding: .5rem; margin: .5rem .5rem 0; background: #f5f1ec; border-radius: 14px; }
     .tabs button {
-      flex: 1; padding: .75rem .5rem; background: none; border: none; cursor: pointer;
-      font: inherit; font-weight: 500; color: var(--muted); border-bottom: 2px solid transparent;
+      flex: 1; padding: .55rem .5rem; background: none; border: none; cursor: pointer; border-radius: 10px;
+      font: inherit; font-weight: 600; font-size: .88rem; color: var(--muted); transition: background .15s, color .15s;
     }
-    .tabs button.active { color: var(--ink); border-bottom-color: var(--accent); }
-    .tab-body { padding: 1rem; }
-    .tab-body h3 { font-size: .95rem; margin: 1.1rem 0 .25rem; }
-    .tab-body h3:first-child { margin-top: 0; }
-    .hint { color: var(--muted); font-size: .85rem; margin-bottom: .6rem; }
+    .tabs button:hover { color: var(--ink); }
+    .tabs button.active { color: var(--ink); background: #fff; box-shadow: 0 1px 3px rgba(36,29,56,.1); }
+    .tab-body { padding: 1.1rem; }
+    .tab-body h3 { font-family: var(--serif); font-size: 1.15rem; font-weight: 600; margin: 1.5rem 0 .25rem; }
+    .tab-body h3:first-child { margin-top: .25rem; }
+    .hint { color: var(--muted); font-size: .85rem; margin-bottom: .75rem; }
 
     .row {
-      border: 1px solid var(--line); border-radius: 8px; padding: .6rem; margin-bottom: .5rem;
-      display: grid; gap: .4rem;
+      border: 1px solid var(--line); border-radius: 14px; padding: .75rem; margin-bottom: .6rem;
+      display: grid; gap: .5rem; background: #fffdfb; transition: border-color .15s, box-shadow .15s;
     }
-    .row .line { display: flex; gap: .4rem; align-items: center; flex-wrap: wrap; }
-    .row label { font-size: .78rem; color: var(--muted); display: flex; flex-direction: column; gap: 2px; }
+    .row:hover { border-color: #ddd3c6; box-shadow: 0 4px 14px -8px rgba(36,29,56,.15); }
+    .row[data-goal] { border-left: 4px solid var(--c, var(--line)); }
+    .row .line { display: flex; gap: .5rem; align-items: center; flex-wrap: wrap; }
+    .row label { font-size: .75rem; font-weight: 600; color: var(--muted); display: flex; flex-direction: column; gap: 3px; }
     input, select {
-      font: inherit; font-size: .88rem; padding: .3rem .4rem; border: 1px solid #d7d1c8;
-      border-radius: 6px; background: #fff; color: var(--ink);
+      font: inherit; font-size: .88rem; padding: .4rem .55rem; border: 1px solid #e2dad0;
+      border-radius: 9px; background: #fff; color: var(--ink); transition: border-color .15s, box-shadow .15s;
     }
-    input[type=text] { flex: 1; min-width: 0; }
-    input[type=number] { width: 4.2rem; }
-    input[type=color] { width: 2rem; height: 2rem; padding: 0; border: none; background: none; cursor: pointer; }
+    input:focus, select:focus { outline: none; border-color: var(--accent); box-shadow: 0 0 0 3px rgba(107, 91, 214, .15); }
+    input[type=text] { flex: 1; min-width: 0; font-weight: 600; }
+    input[type=number] { width: 4.4rem; }
+    input[type=color] { width: 1.9rem; height: 1.9rem; padding: 0; border: none; background: none; cursor: pointer; border-radius: 50%; }
+    input[type=color]::-webkit-color-swatch-wrapper { padding: 0; }
+    input[type=color]::-webkit-color-swatch { border: none; border-radius: 50%; }
+    input[type=color]::-moz-color-swatch { border: none; border-radius: 50%; }
+    input[type=range] { accent-color: var(--c, var(--accent)); }
     .del {
-      background: none; border: none; color: #a8a1ad; font-size: 1.1rem; cursor: pointer; padding: 0 .3rem;
+      background: none; border: none; color: #b5adbd; font-size: 1.15rem; cursor: pointer; padding: 0 .35rem;
+      border-radius: 6px; line-height: 1.4;
     }
-    .del:hover { color: #c0392b; }
+    .del:hover { color: #c0392b; background: #fdecea; }
     .add {
-      width: 100%; padding: .5rem; border: 1px dashed #cfc8be; border-radius: 8px;
-      background: none; cursor: pointer; font: inherit; color: var(--muted);
+      width: 100%; padding: .65rem; border: 1.5px dashed #d9cfc3; border-radius: 14px;
+      background: none; cursor: pointer; font: inherit; font-weight: 600; font-size: .88rem; color: var(--muted);
+      transition: all .15s;
     }
-    .add:hover { border-color: var(--accent); color: var(--accent); }
-    .days { display: flex; gap: 3px; }
+    .add:hover { border-color: var(--accent); color: var(--accent); background: var(--accent-soft); }
+    .days { display: flex; gap: 4px; }
     .days button {
-      width: 2.1rem; padding: .25rem 0; font: inherit; font-size: .75rem; border: 1px solid #d7d1c8;
-      border-radius: 5px; background: #fff; cursor: pointer; color: var(--muted);
+      width: 2.3rem; padding: .3rem 0; font: inherit; font-size: .75rem; font-weight: 600; border: 1px solid #e2dad0;
+      border-radius: 8px; background: #fff; cursor: pointer; color: var(--muted); transition: all .15s;
     }
     .days button.on { background: var(--accent); border-color: var(--accent); color: #fff; }
-    .prio { display: flex; align-items: center; gap: .4rem; font-size: .8rem; color: var(--muted); }
+    .prio { display: flex; align-items: center; gap: .5rem; font-size: .8rem; color: var(--muted); }
     .prio input[type=range] { flex: 1; }
-    .prio b { color: var(--ink); min-width: 6.5rem; font-weight: 600; }
+    .prio b {
+      color: var(--ink); min-width: 6.8rem; font-weight: 600; font-size: .78rem; text-align: center;
+      background: #f5f1ec; padding: .2rem .5rem; border-radius: 999px;
+    }
 
     .main { display: grid; gap: 1.25rem; min-width: 0; }
     .toolbar {
       display: flex; align-items: center; justify-content: space-between; gap: .75rem; flex-wrap: wrap;
-      padding: .75rem 1rem;
+      padding: 1rem 1.25rem;
     }
-    .toolbar h2 { font-size: 1.15rem; }
+    .toolbar h2 { font-family: var(--serif); font-size: 1.5rem; font-weight: 600; letter-spacing: -.01em; }
     .btn {
-      font: inherit; font-size: .88rem; padding: .4rem .8rem; border-radius: 7px;
-      border: 1px solid #d7d1c8; background: #fff; cursor: pointer; color: var(--ink);
+      font: inherit; font-size: .88rem; font-weight: 600; padding: .45rem .9rem; border-radius: 999px;
+      border: 1px solid #e2dad0; background: #fff; cursor: pointer; color: var(--ink); transition: all .15s;
     }
-    .btn:hover { border-color: var(--accent); }
-    .btn.primary { background: var(--accent); border-color: var(--accent); color: #fff; }
+    .btn:hover { border-color: var(--accent); color: var(--accent); }
+    .btn.round { width: 2.2rem; padding: .45rem 0; font-size: 1rem; line-height: 1.2; }
 
-    .summary { padding: 1rem; display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 1rem; }
-    .summary h4 { font-size: .85rem; text-transform: uppercase; letter-spacing: .04em; color: var(--muted); margin-bottom: .5rem; }
-    .bar { margin-bottom: .55rem; }
-    .bar .top { display: flex; justify-content: space-between; font-size: .85rem; }
-    .bar .track { height: 7px; background: #f0ece6; border-radius: 4px; overflow: hidden; margin-top: 3px; }
-    .bar .fill { height: 100%; border-radius: 4px; }
-    .stat { font-size: .9rem; margin-bottom: .3rem; }
-    .stat b { font-size: 1.05rem; }
-    .warn { font-size: .85rem; color: #9a5b12; background: #fff6e8; border: 1px solid #f3dfbd; border-radius: 7px; padding: .45rem .6rem; margin-bottom: .4rem; }
-    .ok { font-size: .85rem; color: #2f7a52; }
+    .summary { padding: 1.4rem; display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 1.5rem; }
+    .summary h4 { font-family: var(--serif); font-size: 1.1rem; font-weight: 600; margin-bottom: .75rem; }
+    .bar { margin-bottom: .7rem; }
+    .bar .top { display: flex; justify-content: space-between; font-size: .86rem; font-weight: 600; }
+    .bar .top span:last-child { color: var(--muted); font-weight: 500; }
+    .bar .track { height: 8px; background: #f2ede7; border-radius: 999px; overflow: hidden; margin-top: 4px; }
+    .bar .fill { height: 100%; border-radius: 999px; transition: width .3s ease; }
+    .stat {
+      display: flex; justify-content: space-between; align-items: baseline; font-size: .88rem; color: var(--muted);
+      padding: .5rem .75rem; border-radius: 10px; background: #faf7f3; margin-bottom: .4rem;
+    }
+    .stat b { font-family: var(--serif); font-size: 1.15rem; color: var(--ink); font-weight: 600; }
+    .warn { font-size: .85rem; color: #8a5210; background: #fff5e6; border: 1px solid #f6e1bf; border-radius: 12px; padding: .6rem .75rem; margin-bottom: .5rem; }
+    .ok { font-size: .9rem; color: #24735d; background: #e8f6f0; border-radius: 12px; padding: .7rem .85rem; font-weight: 500; }
 
-    .cal-wrap { overflow-x: auto; }
-    .cal { display: grid; grid-template-columns: 52px repeat(7, minmax(92px, 1fr)); min-width: 720px; }
+    .cal-wrap { overflow-x: auto; padding: 0 .5rem; }
+    .cal { display: grid; grid-template-columns: 52px repeat(7, minmax(96px, 1fr)); min-width: 740px; }
     .cal .head {
       position: sticky; top: 0; background: var(--card); z-index: 3; text-align: center;
-      padding: .5rem 0; border-bottom: 1px solid var(--line); font-size: .85rem; font-weight: 600;
+      padding: .6rem 0 .7rem; font-size: .78rem; font-weight: 600; color: var(--muted); text-transform: uppercase; letter-spacing: .06em;
     }
-    .cal .head small { display: block; font-weight: 400; color: var(--muted); }
+    .cal .head small {
+      display: grid; place-items: center; margin: .25rem auto 0; width: 2.1rem; height: 2.1rem; border-radius: 50%;
+      font-family: var(--serif); font-size: 1.15rem; font-weight: 600; color: var(--ink); text-transform: none; letter-spacing: 0;
+    }
     .cal .head.today { color: var(--accent); }
+    .cal .head.today small { background: var(--accent); color: #fff; }
     .times { position: relative; }
-    .times span { position: absolute; right: 6px; font-size: .7rem; color: var(--muted); transform: translateY(-50%); }
-    .col { position: relative; border-left: 1px solid var(--line); }
-    .col.today { background: #f7faff; }
-    .hourline { position: absolute; left: 0; right: 0; border-top: 1px solid #f2eee8; }
+    .times span { position: absolute; right: 8px; font-size: .68rem; font-weight: 500; color: #a39cb0; transform: translateY(-50%); }
+    .col { position: relative; border-left: 1px solid #f1ece5; }
+    .col.today { background: linear-gradient(180deg, rgba(107,91,214,.05), rgba(107,91,214,.02)); }
+    .hourline { position: absolute; left: 0; right: 0; border-top: 1px solid #f4f0ea; }
     .blk {
-      position: absolute; left: 3px; right: 3px; border-radius: 6px; padding: 2px 5px;
-      font-size: .72rem; line-height: 1.25; overflow: hidden; color: #fff; cursor: default;
-      box-shadow: 0 1px 2px rgba(0,0,0,.08);
+      position: absolute; left: 3px; right: 3px; border-radius: 8px; padding: 3px 6px;
+      font-size: .72rem; line-height: 1.3; overflow: hidden; cursor: default;
     }
-    .blk b { display: block; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-    .blk.flex { cursor: pointer; }
-    .blk.flex:hover { filter: brightness(1.05); outline: 2px solid rgba(0,0,0,.15); }
-    .blk.done { opacity: .45; }
-    .blk.done b::before { content: "✓ "; }
-    .blk.fixed { background: #5b5764; }
-    .blk.event { background: #8a6d3b; }
-    .blk.meal { background: #e9e2d6; color: #5c5346; box-shadow: none; }
-    .blk.wind { background: repeating-linear-gradient(45deg, #eef0f6, #eef0f6 6px, #e4e7f0 6px, #e4e7f0 12px); color: #6c7390; box-shadow: none; }
-    .blk.sleep { background: var(--sleep); color: #6c7390; box-shadow: none; left: 0; right: 0; border-radius: 0; }
-    .blk.conflict { outline: 2px solid #d9534f; }
+    .blk b { display: block; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .blk span { opacity: .8; font-weight: 500; }
+    .blk.flex {
+      --c: #6b5bd6;
+      background: color-mix(in srgb, var(--c) 15%, #fff);
+      border-left: 3px solid var(--c);
+      color: color-mix(in srgb, var(--c) 65%, #1d1830);
+      cursor: pointer; transition: transform .12s ease, box-shadow .12s ease;
+    }
+    .blk.flex:hover { transform: scale(1.02); box-shadow: 0 6px 16px -6px color-mix(in srgb, var(--c) 60%, transparent); z-index: 2; }
+    .blk.done { opacity: .5; }
+    .blk.done b { text-decoration: line-through; }
+    .blk.done b::before { content: "✓ "; text-decoration: none; display: inline-block; margin-right: 2px; }
+    .blk.fixed { background: #3d3656; color: #fff; }
+    .blk.event { background: linear-gradient(135deg, #f2b84b, #eea23a); color: #4d3304; }
+    .blk.meal { background: #fdf4e4; color: #8a6114; border: 1px dashed #f0d6a6; }
+    .blk.wind { background: repeating-linear-gradient(45deg, #ebe8f6, #ebe8f6 6px, #e3dff2 6px, #e3dff2 12px); color: #6c6596; }
+    .blk.sleep {
+      background: linear-gradient(180deg, #ece9f7, #e4e0f3); color: #6c6596; left: 0; right: 0; border-radius: 0;
+    }
+    .blk.sleep b::before { content: "☾ "; }
+    .blk.conflict { outline: 2px solid #e0533f; outline-offset: 1px; }
 
-    .legend { display: flex; flex-wrap: wrap; gap: .4rem .9rem; padding: .6rem 1rem; border-top: 1px solid var(--line); font-size: .8rem; color: var(--muted); }
-    .legend i { display: inline-block; width: .75rem; height: .75rem; border-radius: 3px; margin-right: .3rem; vertical-align: -1px; }
+    .legend { display: flex; flex-wrap: wrap; gap: .45rem 1rem; padding: .85rem 1.25rem; border-top: 1px solid var(--line); font-size: .8rem; color: var(--muted); font-weight: 500; }
+    .legend i { display: inline-block; width: .7rem; height: .7rem; border-radius: 50%; margin-right: .35rem; vertical-align: -1px; }
 
     footer {
-      text-align: center; padding: 1.5rem; border-top: 1px solid var(--line);
-      font-size: .9rem; color: var(--muted); margin-top: 1rem;
+      text-align: center; padding: 1.75rem; font-size: .9rem; color: var(--muted);
     }
+    footer b { color: var(--ink); font-weight: 600; }
 
     @media print {
       header.site, .side, .toolbar .btn, footer, .legend { display: none !important; }
+      body { background: #fff; }
       .layout { grid-template-columns: 1fr; padding: 0; }
-      .panel { border: none; }
+      .panel { border: none; box-shadow: none; }
       .cal .head { position: static; }
     }
   </style>
 </head>
 <body>
   <header class="site">
-    <h1>Managing Hours in the Day</h1>
+    <a class="brand" href="index.html">
+      <svg viewBox="0 0 40 40" aria-hidden="true">
+        <defs><linearGradient id="lg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#f08a68"/><stop offset=".5" stop-color="#e06a8c"/><stop offset="1" stop-color="#6b5bd6"/></linearGradient></defs>
+        <circle cx="20" cy="20" r="18" fill="url(#lg)"/>
+        <path d="M20 10v10l7 4" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+      </svg>
+      <span>Managing Hours</span>
+    </a>
     <nav>
       <a href="index.html">Home</a>
       <a href="planner.html" class="active">Weekly Planner</a>
@@ -177,9 +235,9 @@
       <div class="panel">
         <div class="toolbar">
           <div style="display:flex;gap:.4rem;align-items:center">
-            <button class="btn" id="prev" title="Previous week">‹</button>
+            <button class="btn round" id="prev" title="Previous week">‹</button>
             <button class="btn" id="today">This week</button>
-            <button class="btn" id="next" title="Next week">›</button>
+            <button class="btn round" id="next" title="Next week">›</button>
           </div>
           <h2 id="week-label"></h2>
           <div style="display:flex;gap:.4rem">
@@ -195,7 +253,7 @@
   </div>
 
   <footer>
-    <p>&copy; 2026 Norah Meeuwsen</p>
+    <p>&copy; 2026 <b>Norah Meeuwsen</b></p>
   </footer>
 
 <script>
@@ -207,7 +265,7 @@
   const PREFS = { any: 'Any time', morning: 'Mornings', afternoon: 'Afternoons', evening: 'Evenings' };
   const BLOCKS = [30, 45, 60, 90, 120, 180];
   const PX = 0.9; // pixels per minute in the calendar
-  const PALETTE = ['#4f7cac', '#7a5ea8', '#3f9a6b', '#e08a3c', '#d9667a', '#2a9d9f', '#b5838d', '#6d8b3d'];
+  const PALETTE = ['#4f8fd6', '#6b5bd6', '#3fae8f', '#f08a68', '#e06a8c', '#2a9d9f', '#c08a3e', '#8a63d2'];
 
   const pad = n => String(n).padStart(2, '0');
   const uid = () => Math.random().toString(36).slice(2, 9);
@@ -228,11 +286,11 @@
   // ---------- state ----------
   function defaultGoals() {
     return [
-      { id: uid(), name: 'Homework', color: '#4f7cac', hours: 10, priority: 4, pref: 'afternoon', maxBlock: 120 },
-      { id: uid(), name: 'Studying', color: '#7a5ea8', hours: 6, priority: 4, pref: 'morning', maxBlock: 90 },
-      { id: uid(), name: 'Exercise', color: '#3f9a6b', hours: 3, priority: 3, pref: 'morning', maxBlock: 60 },
-      { id: uid(), name: 'Socializing', color: '#e08a3c', hours: 6, priority: 3, pref: 'evening', maxBlock: 120 },
-      { id: uid(), name: 'Relaxing', color: '#d9667a', hours: 6, priority: 3, pref: 'evening', maxBlock: 90 },
+      { id: uid(), name: 'Homework', color: '#4f8fd6', hours: 10, priority: 4, pref: 'afternoon', maxBlock: 120 },
+      { id: uid(), name: 'Studying', color: '#6b5bd6', hours: 6, priority: 4, pref: 'morning', maxBlock: 90 },
+      { id: uid(), name: 'Exercise', color: '#3fae8f', hours: 3, priority: 3, pref: 'morning', maxBlock: 60 },
+      { id: uid(), name: 'Socializing', color: '#f08a68', hours: 6, priority: 3, pref: 'evening', maxBlock: 120 },
+      { id: uid(), name: 'Relaxing', color: '#e06a8c', hours: 6, priority: 3, pref: 'evening', maxBlock: 90 },
     ];
   }
   function defaultState() {
@@ -343,7 +401,7 @@
     const items = [];
     for (const dl of week.deadlines) {
       const need = Math.round((Number(dl.hours) || 0) * 60 / 15) * 15;
-      if (need > 0) items.push({ key: 'dl:' + dl.id, name: dl.name, color: '#c0563f', target: need, remaining: need,
+      if (need > 0) items.push({ key: 'dl:' + dl.id, name: dl.name, color: '#d9483b', target: need, remaining: need,
         weight: 7, pref: 'any', maxBlock: 120, due: Number(dl.due), deadline: true, placedByDay: Array(7).fill(0) });
     }
     for (const g of week.goals) {
@@ -436,7 +494,7 @@
     let html = '<div class="head"></div>';
     DAYS.forEach((d, i) => {
       const date = addDays(monday, i);
-      html += `<div class="head${i === todayIdx ? ' today' : ''}">${d}<small>${date.getMonth() + 1}/${date.getDate()}</small></div>`;
+      html += `<div class="head${i === todayIdx ? ' today' : ''}">${d}<small>${date.getDate()}</small></div>`;
     });
     html += `<div class="times" style="height:${H}px">`;
     for (let m = gStart; m <= gEnd; m += 60) html += `<span style="top:${y(m)}px">${fmt(m)}</span>`;
@@ -452,7 +510,7 @@
         const sig = `${b.key}|${d}|${b.start}`;
         const done = b.kind === 'flex' && week.done[sig];
         const h = (b.end - b.start) * PX;
-        const style = `top:${y(b.start)}px;height:${h - 1}px;${b.color ? `background:${b.color};` : ''}`;
+        const style = `top:${y(b.start)}px;height:${h - 1}px;${b.color ? `--c:${b.color};` : ''}`;
         const time = h > 36 ? `<span>${fmt(b.start)}–${fmt(b.end)}</span>` : '';
         const title = `${b.name} · ${fmt(b.start)}–${fmt(b.end)}${b.kind === 'flex' ? ' (click to mark done)' : ''}`;
         html += `<div class="blk ${b.kind}${done ? ' done' : ''}${b.conflict ? ' conflict' : ''}" style="${style}" title="${esc(title)}"${b.kind === 'flex' ? ` data-sig="${esc(sig)}"` : ''}><b>${esc(b.name)}</b>${time}</div>`;
@@ -462,8 +520,8 @@
     document.getElementById('cal').innerHTML = html;
 
     // legend
-    const leg = [['#5b5764', 'Classes & work'], ['#8a6d3b', 'One-off events'], ['#e9e2d6', 'Meals'], ['#e4e7f0', 'Sleep & wind-down']];
-    if (week.deadlines.length) leg.push(['#c0563f', 'Deadlines']);
+    const leg = [['#3d3656', 'Classes & work'], ['#f2b84b', 'One-off events'], ['#f0d6a6', 'Meals'], ['#d6d0ee', 'Sleep & wind-down']];
+    if (week.deadlines.length) leg.push(['#d9483b', 'Deadlines']);
     for (const g of week.goals) if (g.priority > 0 && g.hours > 0) leg.push([g.color, g.name]);
     document.getElementById('legend').innerHTML = leg.map(([c, n]) => `<span><i style="background:${c}"></i>${esc(n)}</span>`).join('') +
       '<span style="margin-left:auto">Tip: click a colored block to mark it done.</span>';
@@ -483,11 +541,11 @@
     document.getElementById('summary').innerHTML = `
       <div><h4>Goals this week</h4>${bars}</div>
       <div><h4>Your week at a glance</h4>
-        <div class="stat">Sleep: <b>${hrs(result.sleep)}</b> every night</div>
-        <div class="stat">Classes &amp; commitments: <b>${hrs(classMin)}</b></div>
-        <div class="stat">Planned goal time: <b>${hrs(flexMin)}</b></div>
-        <div class="stat">Unplanned free time left: <b>${hrs(result.freeLeft)}</b></div>
-        <div class="stat">Blocks marked done: <b>${doneCount}</b></div>
+        <div class="stat"><span>Sleep each night</span><b>${hrs(result.sleep)}</b></div>
+        <div class="stat"><span>Classes &amp; commitments</span><b>${hrs(classMin)}</b></div>
+        <div class="stat"><span>Planned goal time</span><b>${hrs(flexMin)}</b></div>
+        <div class="stat"><span>Free time left over</span><b>${hrs(result.freeLeft)}</b></div>
+        <div class="stat"><span>Blocks marked done</span><b>${doneCount}</b></div>
       </div>
       <div><h4>Heads up</h4>${result.warnings.length
         ? result.warnings.map(w => `<div class="warn">${w}</div>`).join('')
@@ -507,7 +565,7 @@
       h += `<h3>What matters this week?</h3>
         <p class="hint">Set how many hours you want for each area and how important it is right now. Higher priority goals get the best times first. Changes only affect this week; next week starts from these.</p>`;
       for (const g of week.goals) {
-        h += `<div class="row" data-goal="${g.id}">
+        h += `<div class="row" data-goal="${g.id}" style="--c:${esc(g.color)}">
           <div class="line">
             <input type="color" value="${esc(g.color)}" data-f="color">
             <input type="text" value="${esc(g.name)}" data-f="name">
@@ -619,6 +677,7 @@
     }
     if (el.type === 'time' && !v) return;
     t[f] = v;
+    if (f === 'color') el.closest('.row').style.setProperty('--c', v);
     if (f === 'priority') el.nextElementSibling.textContent = PRIO[v];
     update(false);
   });
