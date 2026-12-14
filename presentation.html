@@ -1,0 +1,184 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Presentation · Managing Hours in the Day</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600;9..144,700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    :root {
+      --ink: #241d38;
+      --muted: #6a6380;
+      --line: #ece5dc;
+      --violet: #6b5bd6;
+      --coral: #f08a68;
+      --mint: #3fae8f;
+      --rose: #e06a8c;
+      --night: #2f2a52;
+      --serif: "Fraunces", Georgia, serif;
+      --sans: "Plus Jakarta Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
+    }
+    html, body { height: 100%; }
+    body {
+      font-family: var(--sans); color: var(--ink); line-height: 1.5;
+      background: #1f1a36;
+      display: grid; place-items: center; padding: 2vmin;
+    }
+
+    /* A 16:9 slide that scales with the window. All sizes are in em, based on the slide width. */
+    .deck {
+      width: min(96vw, calc(96vh * 16 / 9));
+      aspect-ratio: 16 / 9;
+      font-size: min(1.45vw, calc(1.45vh * 16 / 9));
+      position: relative; border-radius: 1.4em; overflow: hidden;
+      background:
+        radial-gradient(40em 26em at 100% 0%, #fbe3d8 0%, transparent 60%),
+        radial-gradient(40em 26em at 0% 100%, #e7e3fb 0%, transparent 60%),
+        #fbf7f2;
+      box-shadow: 0 2em 5em rgba(0, 0, 0, .35);
+    }
+    .slide { position: absolute; inset: 0; padding: 3.2em 4em; display: none; flex-direction: column; }
+    .slide.on { display: flex; animation: fade .35s ease; }
+    @keyframes fade { from { opacity: 0; transform: translateY(.6em); } to { opacity: 1; transform: none; } }
+
+    .who { display: flex; align-items: baseline; justify-content: space-between; gap: 1em; padding-bottom: 1.4em; border-bottom: 1px solid var(--line); margin-bottom: 2.2em; }
+    .who h1 { font-family: var(--serif); font-weight: 600; font-size: 3.4em; line-height: 1; letter-spacing: -.02em; }
+    .who span { color: var(--muted); font-weight: 600; font-size: 1.05em; }
+    .logo { display: inline-block; width: .75em; height: .75em; border-radius: 50%; margin-right: .25em; vertical-align: .02em;
+      background: linear-gradient(135deg, var(--coral), var(--rose), var(--violet)); }
+
+    .body { flex: 1; display: grid; grid-template-columns: 1.25fr 1fr; gap: 3em; min-height: 0; }
+
+    /* Left: the three-line problem statement */
+    .ps { display: flex; flex-direction: column; gap: 1.1em; justify-content: center; }
+    .ps > div { border-left: .3em solid var(--c); padding: .3em 0 .3em 1.2em; }
+    .ps b { display: block; font-size: .85em; font-weight: 700; letter-spacing: .1em; text-transform: uppercase; color: var(--c); margin-bottom: .25em; }
+    .ps p { font-size: 1.45em; line-height: 1.35; }
+
+    .ph { color: #9a93a8; font-style: italic; }
+    .ph::before { content: "✎ "; font-style: normal; }
+
+    /* Right: two cards */
+    .cards { display: flex; flex-direction: column; gap: 1.2em; justify-content: center; }
+    .card {
+      display: block; text-decoration: none; color: inherit; cursor: pointer;
+      border-radius: 1.2em; padding: 1.7em 1.9em; position: relative; overflow: hidden;
+      transition: transform .18s ease, box-shadow .18s ease;
+    }
+    .card:hover, .card:focus-visible { transform: translateY(-.25em); box-shadow: 0 1.4em 2.8em -1.2em rgba(36, 29, 56, .55); outline: none; }
+    .card small { display: block; font-size: .8em; font-weight: 700; letter-spacing: .12em; text-transform: uppercase; opacity: .75; margin-bottom: .35em; }
+    .card strong { display: block; font-family: var(--serif); font-weight: 600; font-size: 2.2em; line-height: 1.1; margin-bottom: .3em; }
+    .card span { display: block; font-size: 1.05em; opacity: .85; }
+    .card.sol { background: linear-gradient(135deg, var(--violet), #8a63d2); color: #fff; }
+    .card.tk { background: #fff; border: 1px solid var(--line); }
+    .card.tk strong { color: var(--ink); }
+    .card.tk span { color: var(--muted); opacity: 1; }
+    .card::after {
+      content: "→"; position: absolute; right: .9em; top: .6em; font-size: 2em; opacity: .35;
+    }
+
+    /* Takeaways slide */
+    .tk-grid { flex: 1; display: grid; grid-template-columns: repeat(3, 1fr); gap: 1.6em; align-content: center; }
+    .tk-grid > div { background: #fff; border: 1px solid var(--line); border-top: .35em solid var(--c); border-radius: 1.1em; padding: 1.6em; min-height: 15em; }
+    .tk-grid b { display: block; font-family: var(--serif); font-weight: 600; font-size: 1.5em; line-height: 1.2; margin-bottom: .6em; }
+    .tk-grid p { font-size: 1.2em; line-height: 1.4; }
+
+    .back {
+      align-self: flex-start; margin-top: 1.8em; font: inherit; font-size: 1em; font-weight: 700; cursor: pointer;
+      border: 1px solid var(--line); background: #fff; color: var(--ink); padding: .6em 1.2em; border-radius: 999px;
+    }
+    .back:hover { border-color: var(--violet); color: var(--violet); }
+
+    .exit { position: fixed; top: 1vmin; left: 1.2vmin; color: #b9b2d9; font-size: 13px; text-decoration: none; font-family: var(--sans); opacity: .7; }
+    .exit:hover { opacity: 1; color: #fff; }
+  </style>
+</head>
+<body>
+  <a class="exit" href="index.html">← Back to site</a>
+
+  <div class="deck">
+
+    <!-- ============================================================
+         LANDING SLIDE
+         Left: your three-line problem statement, word for word from your home page.
+         Replace each <p class="ph">…</p> with <p>your sentence</p>.
+         ============================================================ -->
+    <section class="slide on" id="home">
+      <div class="who">
+        <h1><span class="logo"></span>Norah Meeuwsen</h1>
+        <span>BMIS 235 · Final Project</span>
+      </div>
+      <div class="body">
+        <div class="ps">
+          <div style="--c:var(--coral)">
+            <b>The problem</b>
+            <p class="ph">What's slow, broken or missing, and for whom?</p>
+          </div>
+          <div style="--c:var(--violet)">
+            <b>How I found it</b>
+            <p class="ph">What you noticed, and how you know it's real.</p>
+          </div>
+          <div style="--c:var(--mint)">
+            <b>What “fixed” looks like</b>
+            <p class="ph">How you'd know your solution worked.</p>
+          </div>
+        </div>
+        <div class="cards">
+          <a class="card sol" href="planner.html">
+            <small>Card 1</small>
+            <strong>The solution</strong>
+            <span>A weekly planner that fills the gaps between classes while protecting sleep. Opens the live tool.</span>
+          </a>
+          <a class="card tk" href="#takeaways" data-go="takeaways">
+            <small>Card 2</small>
+            <strong>Takeaways</strong>
+            <span>What I learned, and what was hardest.</span>
+          </a>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============================================================
+         TAKEAWAYS SLIDE
+         Your own words. Replace each <p class="ph">…</p> with <p>your answer</p>.
+         ============================================================ -->
+    <section class="slide" id="takeaways">
+      <div class="who">
+        <h1>Takeaways</h1>
+        <span>Norah Meeuwsen</span>
+      </div>
+      <div class="tk-grid">
+        <div style="--c:var(--coral)">
+          <b>What did this make me think?</b>
+          <p class="ph">What do you see differently now about the problem, or about building things?</p>
+        </div>
+        <div style="--c:var(--violet)">
+          <b>The biggest lesson</b>
+          <p class="ph">What would you tell someone starting this project tomorrow?</p>
+        </div>
+        <div style="--c:var(--mint)">
+          <b>The hardest part</b>
+          <p class="ph">What was hardest, and how did you get through it?</p>
+        </div>
+      </div>
+      <button class="back" type="button" data-go="home">← Back to home</button>
+    </section>
+
+  </div>
+
+  <script>
+    (() => {
+      const go = id => {
+        document.querySelectorAll('.slide').forEach(s => s.classList.toggle('on', s.id === id));
+        try { history.replaceState(null, '', id === 'home' ? location.pathname : '#' + id); } catch (e) {}
+      };
+      document.querySelectorAll('[data-go]').forEach(el => el.addEventListener('click', e => { e.preventDefault(); go(el.dataset.go); }));
+      if (location.hash === '#takeaways') go('takeaways');
+      document.addEventListener('keydown', e => { if (e.key === 'Escape') go('home'); });
+    })();
+  </script>
+</body>
+</html>
