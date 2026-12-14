@@ -1,3 +1,13 @@
+THE PROBLEM     The problem:             A college students schedule doesn't follow normal hours so it's hard-to-find time to be productive and fill the weird gaps in your day with productivity and not just doomscrolling.
+                How I found it:          Every night both my friends and I have to stay up late to finish homework I thought this was out of necessity but upon further examination this was mostly because we hadn't used the day productively and mismanaged large chunks of time.
+                What "fixed" looks like: fixed would look like heading to bed at a reasonable time with homework completed while still maintaining the things important to me.
+THE SOLUTION    (https://managing-hours-in-the-day.nrhmwsn.workers.dev/planner)
+DID IT WORK?    (bottom, your own words)
+  How it was used, and by whom:
+  Did it fix the problem? How do you know:
+  What you changed after testing:
+YOUR NAME       (footer)
+
 # Managing-hours-in-the-day-
 There are only so many hours in the day so how do you manage getting everything done while also maintaing sleep and relaxation
 
