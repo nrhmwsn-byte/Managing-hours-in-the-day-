@@ -82,12 +82,12 @@
 
     /* Takeaways slide */
     .tk-grid { flex: 1; display: grid; grid-template-columns: repeat(3, 1fr); gap: 1.6em; align-content: center; }
-    .tk-grid > div { background: #fff; border: 1px solid var(--line); border-top: .35em solid var(--c); border-radius: 1.1em; padding: 1.6em; min-height: 15em; }
-    .tk-grid b { display: block; font-family: var(--serif); font-weight: 600; font-size: 1.5em; line-height: 1.2; margin-bottom: .6em; }
-    .tk-grid p { font-size: 1.2em; line-height: 1.4; }
+    .tk-grid > div { background: #fff; border: 1px solid var(--line); border-top: .35em solid var(--c); border-radius: 1.1em; padding: 1.4em 1.5em; }
+    .tk-grid b { display: block; font-family: var(--serif); font-weight: 600; font-size: 1.4em; line-height: 1.2; margin-bottom: .5em; }
+    .tk-grid p { font-size: 1.05em; line-height: 1.45; }
 
     .back {
-      align-self: flex-start; margin-top: 1.8em; font: inherit; font-size: 1em; font-weight: 700; cursor: pointer;
+      align-self: flex-start; margin-top: 1.3em; font: inherit; font-size: 1em; font-weight: 700; cursor: pointer;
       border: 1px solid var(--line); background: #fff; color: var(--ink); padding: .6em 1.2em; border-radius: 999px;
     }
     .back:hover { border-color: var(--violet); color: var(--violet); }
@@ -153,15 +153,15 @@
       <div class="tk-grid">
         <div style="--c:var(--coral)">
           <b>What did this make me think?</b>
-          <p class="ph">What do you see differently now about the problem, or about building things?</p>
+          <p>I see now that there are multiple different causes to an issue and thus also many different solutions so you should be open to pivoting ideas. Also, that no problem is too large to try and solve as long as you start small.</p>
         </div>
         <div style="--c:var(--violet)">
           <b>The biggest lesson</b>
-          <p class="ph">What would you tell someone starting this project tomorrow?</p>
+          <p>I would tell someone that you just have to start even if not everything is figured out yet, you can work on fixing it over time, but you need to get something on the paper to start.</p>
         </div>
         <div style="--c:var(--mint)">
           <b>The hardest part</b>
-          <p class="ph">What was hardest, and how did you get through it?</p>
+          <p>the hardest part is seeing all the complementary issues to your problem. The problem always grows before your able to find a solution to fix all of it. To get through this you need to take a step back and try and get a comprehensive approach on the whole problem not just part of it and ask others for advice.</p>
         </div>
       </div>
       <button class="back" type="button" data-go="home">← Back to home</button>
